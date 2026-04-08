@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMR Studio - 10. Sınıf DKAB Maratonu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Press+Start+2P&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --accent-color: #6366f1;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at top right, #1e1b4b, #0f172a);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .main-container { width: 100%; max-width: 650px; padding: 20px; }
+
+        /* KİLİT EKRANI */
+        #lock-screen {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 30px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+
+        .id-badge {
+            background: #000;
+            color: #facc15;
+            padding: 10px;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 1.2rem;
+            margin: 20px 0;
+            display: inline-block;
+        }
+
+        input {
+            width: 80%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.2);
+            color: white;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* DİĞER STİLLER (Önceki kodunla aynı) */
+        .quiz-card { background: var(--card-bg); backdrop-filter: blur(12px); border-radius: 30px; padding: 50px; display: none; border: 1px solid rgba(255,255,255,0.1); }
+        .btn { width: 100%; padding: 18px; border-radius: 18px; border: none; font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: 0.3s; background: var(--accent-color); color: white; }
+        .graffiti-emr { font-family: 'Permanent Marker', cursive; font-size: 6rem; margin: 0; background: linear-gradient(to bottom, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(4px 4px 0px #facc15); }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <div id="lock-screen">
+        <h2 style="font-family: 'Press Start 2P'; font-size: 0.8rem; color: #facc15;">LİSANS GEREKLİ</h2>
+        <p>Aktivasyon için bu kodu gönderin:</p>
+        <div class="id-badge" id="device-id-display"></div>
+        <input type="text" id="license-input" placeholder="Şifrenizi yapıştırın">
+        <button class="btn" onclick="validateLicense()">Aktif Et</button>
+    </div>
+
+    <div id="app-content" style="display: none;">
+        <div id="splash" style="text-align: center;">
+            <h1 class="graffiti-emr">EMR</h1>
+            <p style="font-family: 'Press Start 2P'; color: #facc15;">STUDIO</p>
+            <button class="btn" onclick="startQuiz()">Maratonu Başlat</button>
+        </div>
+
+        <div id="quiz" class="quiz-card">
+            <div id="question" style="font-size: 1.4rem; font-weight: 700; margin-bottom: 20px;"></div>
+            <div id="answer" style="display:none; background: rgba(0,0,0,0.3); padding: 20px; border-radius: 15px; margin-bottom: 20px; color: #cbd5e1;"></div>
+            <button id="action-btn" class="btn" onclick="handleStep()">Cevabı Gör</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const SALT = "EMR2026";
+    
+    function getID() {
+        return btoa(window.screen.width + "x" + navigator.hardwareConcurrency).substring(0, 8);
+    }
+
+    const dID = getID();
+    document.getElementById('device-id-display').innerText = dID;
+
+    // Lisans Kontrolü
+    if (localStorage.getItem('emr_license') === btoa(dID + SALT)) {
+        showApp();
+    }
+
+    function validateLicense() {
+        const val = document.getElementById('license-input').value;
+        if (val === btoa(dID + SALT)) {
+            localStorage.setItem('emr_license', val);
+            showApp();
+        } else {
+            alert("Hatalı kod!");
+        }
+    }
+
+    function showApp() {
+        document.getElementById('lock-screen').style.display = 'none';
+        document.getElementById('app-content').style.display = 'block';
+    }
+
+    // --- BURADAN SONRASI SENİN QUIZ MANTIĞIN VE SORULARIN ---
+    const quizData = [
+
+// --- BELGEDEKİ ÖRNEK SORULAR ---
+
+{ q: "Ali’nin tevhit ilkesi hakkında bilgiye ulaşmak için hangi kaynaklara başvurması gerektiğini açıklayınız.", a: "Kur’an-ı Kerim ve Hz. Muhammed’in (sav) sahih sünneti (hadisler) en temel ve güvenilir kaynaklardır." },
+
+{ q: "Zeynep’in tevhit ilkesi hakkında ulaştığı bilgileri nasıl ifade etmesi gerektiğini açıklayınız.", a: "Tevhit ilkesinin Allah’ın bir ve tek olduğuna, eşi, benzeri ve ortağının olmadığına inanmak anlamına geldiğini belirtmeli; bu inancın sadece kalp ile tasdik değil, ibadet ve günlük hayata da yansıyan bir yaşam biçimi olduğunu vurgulamalıdır." },
+
+{ q: "Mehmet’in tevhit ilkesi hakkında elde ettiği bilgileri ayet ve hadislerle nasıl doğrulayabileceğini açıklayınız.", a: "İhlas suresi gibi tevhidin özünü anlatan ayetleri ve peygamberlerin ortak çağrısının tevhit olduğunu bildiren hadisleri inceleyerek öğrendiği bilgileri bu dini metinlerle karşılaştırmalıdır." },
+
+{ q: "Ahmet’in tevhit ilkesi hakkında doğru ve güvenilir bilgiye ulaşabilmesi için hangi kaynaklara başvurması gerektiğini açıklayınız.", a: "Kur’an-ı Kerim, sahih hadis kitapları ve alanında uzman İslam âlimlerinin yazdığı güvenilir eserlere başvurmalıdır." },
+
+{ q: "Adalet ve eşitlik kavramları arasındaki ilişkiyi açıklayınız.", a: "Eşitlik, herkesin aynı haklara sahip olmasıdır. Adalet ise hak sahibine hakkını vermektir. Adalet, eşitliği de kapsayan daha geniş bir kavramdır ve her durumda herkese aynı şeyi vermek her zaman adaletli olmayabilir (liyakat veya ihtiyaç durumu gibi)." },
+
+{ q: "Veda Hutbesi’nde geçen ifadeler üzerinden adalet ve eşitlik kavramları arasındaki ilişkiyi açıklayınız.", a: "Veda Hutbesi'nde can, mal ve namus dokunulmazlığı vurgusu temel haklarda EŞİTLİĞİ; üstünlüğün ancak takva ile olması ise ahlaki değerlere dayalı bir ADALET anlayışını yansıtır." },
+
+{ q: "Adalet ve eşitlik kavramlarını birleştirerek bireysel ve toplumsal hayattaki önemini açıklayınız.", a: "Bu iki kavram birlikte toplumsal dengeyi sağlar; temel haklarda eşitlik, görev ve ödüllerde ise adalet (hakkaniyet) gözetildiğinde bireyler huzurlu, toplum ise düzenli ve güvenli olur." },
+
+{ q: "Adalet ve eşitlik kavramlarının tanımlarını açıklayınız.", a: "Adalet: Hak sahibine hakkını vermek, hak ve hukuka uygunluk. Eşitlik: Tüm bireylerin kanun karşısında ve temel haklarda aynı düzeyde tutulması." },
+
+{ q: "İslam ile barış arasındaki ilişkiyi inceleyerek açıklayınız.", a: "İslam kelimesi barış ve esenlik (s-l-m) kökünden gelir. İslam, bireyin iç dünyasında huzuru, toplumsal hayatta ise güven, adalet ve emniyeti sağlamayı hedefler, bu yüzden özünde bir barış dinidir." },
+
+{ q: "İslam’ın barış anlayışını inceleyerek açıklayınız.", a: "İslam barışı esas alır; Müslüman yeryüzünde huzuru ve emniyeti sağlamaya çalışır. Savaş ancak zorunlu durumlarda (savunma gibi) başvurulan son çaredir." },
+
+{ q: "İslam’ın barış anlayışını Mehmet’in kendi hayatı açısından nasıl anlamlı hâle getirebileceğini açıklayınız.", a: "Mehmet, arkadaşlarıyla yaşadığı anlaşmazlıklarda kırıcı olmak yerine uzlaşmacı davranarak, diliyle ve eliyle kimseye zarar vermeyerek İslam'ın barış mesajını hayatına uygulayabilir." },
+
+{ q: "İslam’ın barış anlayışını Elif’in kendi hayatında nasıl uygulayabileceğini açıklayınız.", a: "Elif, çevresindeki insanlara saygılı ve nazik davranarak, dedikodu veya fitne gibi barışı bozan davranışlardan kaçınarak bireysel ve toplumsal huzura katkı sağlayabilir." },
+
+{ q: "İslam ve barış ilişkisini nesnel ve doğru bir şekilde açıklayınız.", a: "İslam kelime anlamı olarak barışa dayanır ve Müslüman'ı 'esenliği seçen kişi' olarak tanımlar. Amacı, can, mal, akıl, nesil ve din emniyetini (Zarurat-ı Hamse) koruyarak yeryüzünde küresel bir barış düzeni kurmaktır." },
+
+{ q: "İslam ve barış ilişkisini açık ve doğru bir şekilde ifade ediniz.", a: "İslam, Allah’ın birliğini kabul edip O’na teslim olarak hem iç dünyada huzura ermek hem de çevresine güven ve esenlik vermektir. Barış, İslam’ın nihai toplumsal hedefidir." },
+
+{ q: "Cihadın hangi durumlarda farzı kifaye ve hangi durumlarda farzı ayn olduğunu açıklayınız.", a: "Normal şartlarda İslam’ı anlatma, bilimle uğraşma gibi görevler farzıkifayedir (bazıları yapınca diğerlerinden düşer). Ancak vatan savunması gibi umumi seferberlik gerektiren durumlarda veya kişinin kendi nefsiyle mücadelesi gibi durumlarda farzıayndır." },
+
+{ q: "Cihadın farzı kifaye ve farzı ayn olarak değerlendirilmesinin anlamını açıklayınız.", a: "Bu ayrım, sorumluluğun türünü belirtir. Farzıkifaye toplumsal bir ödevken, Farzıayn her Müslüman'ın bireysel olarak yerine getirmesi gereken kaçınılmaz bir sorumluluktur." },
+
+{ q: "Ayetlerde geçen (Nahl 90, Nisa 58, Bakara 208) kavramları uygun başlıklar altında sınıflandırınız.", a: "Toplumsal Düzen: Adalet, Emanet. Sosyal Dayanışma: İyilik, Akrabaya yardım. Toplumsal Huzur: Barış, Güvenlik. Bireysel Ahlak: Kötülükten kaçınma. İnanç: Şeytana uymama." },
+
+{ q: "Bakara suresi 208. ayetten (“barışa girin”) hareketle verilen mesajı açıklayınız.", a: "Ayet, inananları İslam'ın emirlerine tam teslim olmaya, şeytanın fitne ve düşmanlık içeren adımlarını izlememeye, hem iç huzuru hem de toplumsal barış ve güven ortamını sağlamaya çağırır." },
+
+
+
+// --- YENİ ÜRETİLEN SORULAR ---
+
+
+// Tevhit İnancı
+
+{ q: "Tevhit kavramının sözlük anlamı nedir?", a: "Birlemek, bir kılmak, bir şeyin bir ve tek olduğuna hükmetmek." },
+
+{ q: "Tevhit ilkesinin dini terim olarak karşılığı nedir?", a: "Allah'ın (cc) zatında, sıfatlarında ve fiillerinde bir olduğunu, eşi ve ortağı bulunmadığını bilmek ve inanmaktır." },
+
+{ q: "Kur'an-ı Kerim'de tevhidin zıddı hangi kavramla ifade edilir?", a: "Şirk." },
+
+{ q: "Tevhit ilkesinin 'Rab' boyutu neyi ifade eder?", a: "Allah'ın tek yaratıcı, hayat ve rızık verici olduğunu kabul etmeyi." },
+
+{ q: "Tevhit ilkesinin 'Uluhiyet' boyutu neyi gerektirir?", a: "İbadetleri sadece Allah (cc) için yapmayı ve yalnız O'ndan yardım istemeyi." },
+
+{ q: "Tevhit inancının edebiyat ve sanata yansımasına bir örnek veriniz.", a: "İslam mimarisindeki geometrik desenler veya hat/ebru sanatındaki Allah'ın birliğini sembolize eden eserler." },
+
+{ q: "Tevhit inancına göre insan kime boyun eğmelidir?", a: "Yalnızca yüce yaratıcı olan Allah’a (cc)." },
+
+{ q: "Peygamberlerin insanlığa ulaştırdığı ortak mesaj nedir?", a: "Tevhit (Allah'ın birliği)." },
+
+{ q: "Putperestlik tarihte ilk defa hangi peygamberin döneminde ortaya çıkmıştır?", a: "Hz. Nuh (as) dönemi." },
+
+{ q: "Ülülazm peygamber ne demektir?", a: "Kur'an'da azim ve kararlılık sahibi olarak anılan beş büyük peygamber (Hz. Nuh, İbrahim, Musa, İsa, Muhammed)." },
+
+{ q: "İslam inancının temelini hangi ilke oluşturur?", a: "Tevhit ilkesi." },
+
+{ q: "Tevhit inancı toplumsal hayatta neyin bilincini oluşturur?", a: "Sosyal adaletin sağlanması ve herkesin ahlaki değerlere sahip olmasıyla oluşan 'birlik' bilincini." },
+
+
+// İslam'da Adalet ve Eşitlik
+
+{ q: "İslam'da adaletin tanımı nedir?", a: "Hakkı gözetmek, hak sahibine hakkını vermek ve bir işi yerli yerine koymak." },
+
+{ q: "Ekonomik alanda adalet neyi gerektirir?", a: "Ölçü ve tartıyı doğru kullanmayı." },
+
+{ q: "Kur'an-ı Kerim'de Müslümanlardan adaletsizliğe kin duymanın engellemesi istendiği ayet hangisidir?", a: "Maide suresi, 8. ayet (Herhangi bir topluluğa duyduğunuz kin, sizi adaletsiz davranmaya itmesin...)." },
+
+{ q: "Peygamberimizin adaleti sağlamak için katıldığı topluluğun adı nedir?", a: "Hilfülfudul (Erdemliler Cemiyeti)." },
+
+{ q: "Allah'ın esmayıhüsnasından olan ve mutlak adalet sahibi olduğunu ifade eden ismi nedir?", a: "el-Adl." },
+
+{ q: "İslam'da üstünlük ancak ne ile mümkündür?", a: "Takva (Allah'a karşı sorumluluk bilinci) ile." },
+
+{ q: "Hangi ayet iyiliğe on katı, kötülüğe ise sadece misliyle karşılık verileceğini bildirir?", a: "Enam suresi, 160. ayet." },
+
+{ q: "Toplumsal kargaşanın temel sebebi nedir?", a: "Haksızlık ve adaletsizlik." },
+
+
+
+// Adalet İlkeleri
+
+{ q: "Kanunların ve uygulamaların ayrımcı olmaması gerektiğini ifade eden adalet ilkesi hangisidir?", a: "Eşitlik." },
+
+{ q: "Kişinin aldığı kararlardan ve bu kararların sonuçlarından sorumlu olması hangi adalet ilkesidir?", a: "Hesap Verebilirlik." },
+
+{ q: "Hiç kimseye dil, ırk, din gibi nedenlerle ayrım yapılmaması hangi adalet ilkesidir?", a: "Tarafsızlık." },
+
+{ q: "Bir sürecin dürüst, erişilebilirlik ve denetlenebilirlik prensipleriyle yürütülmesi hangi adalet ilkesidir?", a: "Şeffaflık." },
+
+{ q: "Şeffaflığın olmadığı toplumlarda neyin ortaya çıkması kaçınılmazdır?", a: "Yolsuzluk, toplumsal sarsıntı ve ahlaki çöküntüler." },
+
+{ q: "Verilen görevi başarı ile yapabilme yetisi olarak tanımlanan adalet ilkesi hangisidir?", a: "Liyakat (Yeterlilik)." },
+
+{ q: "Adaletin sağlanmasında görevlerin kime verilmesi Kur'an'da emredilir?", a: "Ehil (liyakat sahibi) kişilere." },
+
+{ q: "Korunması istenen maddi ve manevi değerlere ne ad verilir?", a: "Emanet." },
+
+{ q: "Kişinin gerçeği söylemesini ve doğru davranmasını ifade eden adalet ilkesi hangisidir?", a: "Dürüstlük." },
+
+{ q: "Ödül paylaşımında bireysel farklılıklara özen göstererek hakkı olana razı olma durumuna ne denir?", a: "Hakkaniyet." },
+
+{ q: "Allah’a (cc) ve insanlara verilen sözün yerine getirilmesi hangi adalet ilkesidir?", a: "Ahde Vefa." },
+
+{ q: "İslam’ın koruma altına aldığı, insanın mülkiyet, yaşama gibi temel haklarına ne ad verilir?", a: "İnsanın Saygınlığı (Temel Haklar)." },
+
+{ q: "Hz. Muhammed'in Beşir (ra) adlı sahabiye çocukları arasında adaletli olması konusunda verdiği öğüt nedir?", a: "\"Allah’tan korkun, çocuklarınız arasında adaletli olun!\"" },
+
+
+
+// İslam ve Barış
+
+{ q: "Selam kelimesinin anlamı nedir?", a: "Barış, esenlik sahibi olan ve kurtuluşa erdiren Allah." },
+
+{ q: "Müslüman, yeryüzünde hangi kutsal değerleri korumaya çalışmalıdır?", a: "Can, akıl, nesil, din ve mal emniyeti." },
+
+{ q: "Huzurlu bir hayat ortamı sağlandığında nelerin gelişmesi mümkündür?", a: "Bilim, felsefe, edebiyat ve sanat." },
+
+{ q: "Savaşın kaçınılmaz olduğu durumlarda Kur'an'da kullanılan terimler nelerdir?", a: "Kıtal veya Mukatele." },
+
+{ q: "Gayret sarf etmek, elinden gelen imkânları kullanmak anlamına gelen en geniş kapsamlı terim nedir?", a: "Cihat." },
+
+{ q: "Kötülüğü el, dil veya kalp ile değiştirmeye çalışmak imanın hangi dereceleri olarak adlandırılır?", a: "Sırasıyla en güçlüden en zayıfa doğru imanın dereceleri." },
+
+{ q: "Cihadın cephe savaşından ekonomi ve kültüre kaymasının sebebi nedir?", a: "Bugünün dünyasındaki etkileşim ve mücadele alanlarının değişmesi." },
+
+{ q: "Kişinin kendi nefsi ile mücadelesine ne ad verilir?", a: "Mücahede (Büyük Cihat)." },
+
+{ q: "Küçük cihat ile Büyük cihat arasındaki fark nedir?", a: "Küçük cihat cephede düşmanla savaş, Büyük cihat ise nefse karşı (kötü duygulara karşı) verilen savaştır." },
+
+{ q: "İslam'ın nefis mücadelesinden gözettiği temel maksat nedir?", a: "Bireylerin özgürlüğünü ve sadece Allah’a (cc) kulluk etmesini sağlamak." },
+
+{ q: "19 Eylül tarihi Türkiye'de ne olarak kutlanır?", a: "Gaziler Haftası/Günü." },
+
+{ q: "15 Temmuz tarihi Türkiye'de hangi gün olarak ilan edilmiştir?", a: "Demokrasi ve Millî Birlik Günü." },
+
+
+// Kur’an’dan Mesajlar
+
+{ q: "Nahl suresi 90. ayette yasaklanan 'edep ve hayâya aykırı her türlü çirkin söz ve davranış' nedir?", a: "Fahşâ." },
+
+{ q: "Nahl suresi 90. ayette yasaklanan 'aklın ve sağduyunun çirkin bulduğu tutum ve davranışlar' nedir?", a: "Münker." },
+
+{ q: "Nahl suresi 90. ayette yasaklanan 'genel ahlak kurallarını aşan zorbalık' nedir?", a: "Bağy." }
+
+];
+
+    let currentIndex = 0;
+    let isAnswerShowing = false;
+    let currentQuestions = [];
+
+    function startQuiz() {
+        document.getElementById('splash').style.display = 'none';
+        document.getElementById('quiz').style.display = 'block';
+        currentQuestions = [...quizData].sort(() => Math.random() - 0.5);
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = currentQuestions[currentIndex];
+        document.getElementById('question').innerText = q.q;
+        document.getElementById('answer').style.display = 'none';
+        document.getElementById('answer').innerText = q.a;
+        document.getElementById('action-btn').innerText = "Cevabı Gör";
+        isAnswerShowing = false;
+    }
+
+    function handleStep() {
+        if (!isAnswerShowing) {
+            document.getElementById('answer').style.display = 'block';
+            document.getElementById('action-btn').innerText = "Sıradaki Soru";
+            isAnswerShowing = true;
+        } else {
+            currentIndex++;
+            if (currentIndex < currentQuestions.length) showQuestion();
+            else alert("Bitti!");
+        }
+    }
+</script>
+</body>
+</html>
